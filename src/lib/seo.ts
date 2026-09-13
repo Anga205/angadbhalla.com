@@ -38,7 +38,7 @@ export function personSchema(): JsonLd {
 			contentUrl: absoluteUrl('/og.jpg'),
 			width: 1200,
 			height: 630,
-			caption: `${PROFILE.name}, software engineer in Bengaluru.`,
+			caption: `${PROFILE.name}, software engineer in Bangalore.`,
 		},
 		address: {
 			'@type': 'PostalAddress',
@@ -52,7 +52,6 @@ export function personSchema(): JsonLd {
 			address: {
 				'@type': 'PostalAddress',
 				addressLocality: PROFILE.alumniOf.addressLocality,
-				addressRegion: PROFILE.alumniOf.addressRegion,
 				addressCountry: PROFILE.alumniOf.addressCountry,
 			},
 		},

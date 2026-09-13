@@ -627,7 +627,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 			'fundraising',
 			'solo',
 			'outreach',
-			'bengaluru',
+			'bangalore',
 		],
 		icon: 'dog',
 		menu: true,

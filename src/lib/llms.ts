@@ -63,7 +63,7 @@ export function renderLlmsIndex(): string {
 	lines.push(`> ${PROFILE.description}`);
 	lines.push('');
 	lines.push(
-		`Canonical site: ${SITE_URL}. Contact: ${PROFILE.email}. Based in ${PROFILE.address.addressLocality}, ${PROFILE.address.addressRegion}, India.`,
+		`Canonical site: ${SITE_URL}. Contact: ${PROFILE.email}. Based in ${PROFILE.address.addressLocality}, India.`,
 	);
 	lines.push('');
 
@@ -121,7 +121,7 @@ export function renderLlmsFull(): string {
 	lines.push('## About');
 	lines.push('');
 	lines.push(
-		`${PROFILE.name} is a ${PROFILE.jobTitle.toLowerCase()} studying Computer Science & Engineering at ${PROFILE.alumniOf.name} (${PROFILE.studyPeriod.start}–${PROFILE.studyPeriod.end}). He is based in ${PROFILE.address.addressLocality}, ${PROFILE.address.addressRegion}, India.`,
+		`${PROFILE.name} is a ${PROFILE.jobTitle.toLowerCase()} studying Computer Science & Engineering at ${PROFILE.alumniOf.name} (${PROFILE.studyPeriod.start}–${PROFILE.studyPeriod.end}). He is based in ${PROFILE.address.addressLocality}, India.`,
 	);
 	lines.push('');
 	lines.push(`Email: ${PROFILE.email}`);

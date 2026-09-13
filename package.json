@@ -31,6 +31,6 @@
 		"@types/three": "^0.187.0",
 		"typescript": "^6"
 	},
-	"description": "Personal portfolio of Angad Bhalla — computer science student at PES University, Bengaluru.",
+	"description": "Personal portfolio of Angad Bhalla — computer science student at PES University, Bangalore.",
 	"private": true
 }
