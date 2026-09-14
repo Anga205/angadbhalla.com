@@ -78,6 +78,16 @@ export interface AchievementLink {
 	icon?: LinkIcon;
 }
 
+/**
+ * A titled, described section of links in a card's menu. Used when one card
+ * covers more than one change, so each change keeps its own links and blurb.
+ */
+export interface AchievementMenuGroup {
+	title: string;
+	description: string;
+	links: AchievementLink[];
+}
+
 export interface AchievementDetail {
 	/**
 	 * Long-form paragraphs, rendered in order. Authored HTML is allowed, so
@@ -150,6 +160,14 @@ export interface Achievement {
 	tags: string[];
 	icon: AchievementIcon;
 	links?: AchievementLink[];
+	/** Grouped links with per-group descriptions, shown in the card's menu. */
+	menuGroups?: AchievementMenuGroup[];
+	/**
+	 * A highlighted note shown as a hover popup on the card. Used for PRs
+	 * merged into a non-default branch, where the card can otherwise look
+	 * closed without being merged.
+	 */
+	alert?: string;
 	/** Gallery images. Entries without any simply have no gallery. */
 	images?: GalleryImage[];
 	detail: AchievementDetail;
@@ -763,6 +781,209 @@ export const ACHIEVEMENTS: Achievement[] = [
 				'No translated wording, English source, or UI behaviour changed.',
 			],
 			stack: ['JSON', 'i18n', 'Git'],
+		},
+	},
+	{
+		slug: 'mariadb-docker-721',
+		title: 'MariaDB/mariadb-docker #721',
+		category: 'open-source',
+		result: 'merged',
+		date: 'December 2026',
+		dateISO: '2026-12',
+		year: '2026',
+		summary: 'a merged pre-flight check rejecting MARIADB_USER=root before database initialization.',
+		description:
+			'Reject MARIADB_USER=root (and legacy MYSQL_USER=root) early in docker_verify_minimum_env() with an actionable error pointing to the correct root-password variables. Includes a regression test verifying non-zero exit, the error message, and that the datadir is not created. Merged into the next branch.',
+		tags: [
+			'open-source',
+			'mariadb',
+			'docker',
+			'shell',
+			'containerization',
+			'database-init',
+			'pull-request',
+			'merged',
+			'upstream',
+		],
+		icon: 'git-pull-request',
+		menu: true,
+		links: [
+			{
+				label: 'pull request',
+				href: 'https://github.com/MariaDB/mariadb-docker/pull/721',
+				icon: 'github',
+			},
+		],
+		detail: {
+			overview: [
+				'Setting MARIADB_USER=root (or the legacy MYSQL_USER=root) made docker_setup_db() attempt CREATE USER \'root\'@\'%\' during database initialization. Root already exists, so initialization aborted before /docker-entrypoint-initdb.d scripts ran. With auto-restart policies, containers looped on a half-initialized datadir and silently skipped init scripts forever.',
+				'The fix adds a pre-flight check in docker_verify_minimum_env() that rejects the username early with an actionable error pointing to MARIADB_ROOT_PASSWORD, MARIADB_ROOT_PASSWORD_HASH, MARIADB_ALLOW_EMPTY_ROOT_PASSWORD, and MARIADB_RANDOM_ROOT_PASSWORD. A regression test, mariadb_user_root_rejected, verifies the non-zero exit, the error message, and that the datadir is not created. The same approach was taken in docker-library/mysql#749 for the official MySQL image. 18 files changed: the source entrypoint, the test, and 16 generated version entrypoints. Merged into the next branch.',
+			],
+			highlights: [
+				'Rejects MARIADB_USER=root before database initialization.',
+				'Actionable error points to the four supported root-password variables.',
+				'Regression test verifies non-zero exit, error message, and no datadir.',
+				'18 files changed: source entrypoint, test, and 16 generated version entrypoints.',
+				'Merged into the next branch; same approach as docker-library/mysql#749.',
+			],
+			stack: ['Shell', 'Docker', 'MariaDB', 'Git'],
+		},
+	},
+	{
+		slug: 'mariadb-connector-nodejs-367-369',
+		title: 'mariadb-corporation/mariadb-connector-nodejs #367 & #369',
+		category: 'open-source',
+		result: 'merged',
+		date: 'December 2026',
+		dateISO: '2026-12',
+		year: '2026',
+		summary: 'two merged fixes: BigInt bulk batching and a connection pool leak.',
+		description:
+			'#367 fixes a silent BigInt batching regression in bulk execute (CONJS-396); #369 fixes a connection pool leak under MySQL Router (issue #363). Both merged into develop.',
+		tags: [
+			'open-source',
+			'mariadb',
+			'nodejs',
+			'javascript',
+			'bulk-execute',
+			'bigint',
+			'connection-pool',
+			'mysql-router',
+			'performance',
+			'bug-fix',
+			'pull-request',
+			'merged',
+			'upstream',
+		],
+		icon: 'git-pull-request',
+		menu: true,
+		links: [
+			{
+				label: 'PR #367',
+				href: 'https://github.com/mariadb-corporation/mariadb-connector-nodejs/pull/367',
+				icon: 'github',
+			},
+			{
+				label: 'commit #367',
+				href: 'https://github.com/mariadb-corporation/mariadb-connector-nodejs/commit/2978d5dc2b8ac081653bf8ef08169220e2bcef9d',
+				icon: 'code',
+			},
+			{
+				label: 'PR #369',
+				href: 'https://github.com/mariadb-corporation/mariadb-connector-nodejs/pull/369',
+				icon: 'github',
+			},
+			{
+				label: 'commit #369',
+				href: 'https://github.com/mariadb-corporation/mariadb-connector-nodejs/commit/2666699159f609c3108f642e5bcb998a5a388f52',
+				icon: 'code',
+			},
+		],
+		menuGroups: [
+			{
+				title: 'PR #367 — BigInt batching fix',
+				description:
+					'Fixes bulk execution performance by correcting the BigInt type check for values ≥ 2⁶³',
+				links: [
+					{
+						label: 'pull request #367',
+						href: 'https://github.com/mariadb-corporation/mariadb-connector-nodejs/pull/367',
+						icon: 'github',
+					},
+					{
+						label: 'commit #367',
+						href: 'https://github.com/mariadb-corporation/mariadb-connector-nodejs/commit/2978d5dc2b8ac081653bf8ef08169220e2bcef9d',
+						icon: 'code',
+					},
+				],
+			},
+			{
+				title: 'PR #369 — Pool connection leak',
+				description:
+					'Fixes connection leaks in the connection pool by tracking active connections using Set object identity',
+				links: [
+					{
+						label: 'pull request #369',
+						href: 'https://github.com/mariadb-corporation/mariadb-connector-nodejs/pull/369',
+						icon: 'github',
+					},
+					{
+						label: 'commit #369',
+						href: 'https://github.com/mariadb-corporation/mariadb-connector-nodejs/commit/2666699159f609c3108f642e5bcb998a5a388f52',
+						icon: 'code',
+					},
+				],
+			},
+		],
+		alert:
+			'Both PRs were merged into a non-target branch. Although they may appear closed without being merged, the merge commits confirm they were accepted.',
+		detail: {
+			overview: [
+				'Two fixes landed in mariadb-connector-nodejs, both merged into develop. #367 (CONJS-396) corrected a silent BigInt batching regression in BatchBulk bulk execute: the header builder emitted FieldType.NEWDECIMAL for BigInt values >= 2^63 while the same-header checker expected VAR_STRING, flushing one packet per row. A single-line fix aligns the checker to NEWDECIMAL, with a unit test covering the 2^63 boundary and 20/20 CI checks passing.',
+				'#369 (issue #363) fixed a connection pool leak under MySQL Router, where threadId = 0 for every client caused key collisions in the active-connection object. Replacing it with a Set keyed by connection object identity eliminated all collision classes. Verified with a focused reproduction and 307 unit tests, 20/20 CI checks.',
+			],
+			highlights: [
+				'#367: single-line fix aligning the same-header checker to FieldType.NEWDECIMAL; wire format unchanged.',
+				'#367: unit test covers the 2^63 BigInt boundary; 20/20 CI checks.',
+				'#369: Set keyed by connection object identity replaces the threadId-keyed object.',
+				'#369: focused reproduction and 307 unit tests; 20/20 CI checks.',
+				'Both merged into develop; Jira CONJS-396 and issue #363.',
+			],
+			stack: ['JavaScript', 'Node.js', 'MariaDB', 'Git'],
+		},
+	},
+	{
+		slug: 'mariadb-connector-j-247',
+		title: 'mariadb-corporation/mariadb-connector-j #247',
+		category: 'open-source',
+		result: 'merged',
+		date: 'December 2026',
+		dateISO: '2026-12',
+		year: '2026',
+		summary: 'a merged fractional-seconds precision fix in getString() (CONJ-1385).',
+		description:
+			'Fixed data corruption in ResultSet.getString() for DATETIME(n)/TIMESTAMP(n) and TIME(n): fractions with leading zeros such as .001 came back as .1000. Scaled microseconds by 10^(6-decimals) before padding, with regression tests on text and binary protocols. Merged into develop.',
+		tags: [
+			'open-source',
+			'mariadb',
+			'java',
+			'jdbc',
+			'fractional-seconds',
+			'datetime',
+			'bug-fix',
+			'pull-request',
+			'merged',
+			'upstream',
+		],
+		icon: 'git-pull-request',
+		menu: true,
+		links: [
+			{
+				label: 'pull request',
+				href: 'https://github.com/mariadb-corporation/mariadb-connector-j/pull/247',
+				icon: 'github',
+			},
+			{
+				label: 'commit',
+				href: 'https://github.com/mariadb-corporation/mariadb-connector-j/commit/3515f3f51c3e0f48961c1941a0060afa29b93e98',
+				icon: 'code',
+			},
+		],
+		alert:
+			'This PR was merged into a non-target branch. Although GitHub may display it as closed rather than merged, the merge confirmation is documented in the PR discussion.',
+		detail: {
+			overview: [
+				'ResultSet.getString() returned corrupted fractional seconds for DATETIME(n)/TIMESTAMP(n) (n=1..5, both protocols) and TIME(n) (n=1..5, binary protocol). Stored fractions with leading zeros, for example .001, came back as .1000 — roughly ten times too large. The string decoders passed 6-digit microseconds to a zero-padding helper that treated column decimals as a minimum width; leading zeros exceeded the width, so values were printed unscaled.',
+				'The fix scales microseconds by 10^(6-decimals) before padding, matching the existing DateTimeException fallback and the algorithm Connector/C used for CONC-168 in 2016. Regression tests cover .001, .029, .099, and .100 on text and binary protocols. 25/25 CI checks passed and the full 2232-test suite is green. Jira: CONJ-1385. Merged into develop.',
+			],
+			highlights: [
+				'Fixed corrupted fractional seconds in getString() for DATETIME(n), TIMESTAMP(n), and TIME(n).',
+				'Root cause: 6-digit microseconds passed to a width-based zero-padding helper.',
+				'Fix scales by 10^(6-decimals) before padding, matching Connector/C (CONC-168).',
+				'Regression tests cover .001, .029, .099, .100 on text and binary protocols.',
+				'25/25 CI checks; full 2232-test suite passes. Jira CONJ-1385; merged into develop.',
+			],
+			stack: ['Java', 'JDBC', 'MariaDB', 'Git'],
 		},
 	},
 ];
