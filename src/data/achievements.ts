@@ -78,16 +78,6 @@ export interface AchievementLink {
 	icon?: LinkIcon;
 }
 
-/**
- * A titled, described section of links in a card's menu. Used when one card
- * covers more than one change, so each change keeps its own links and blurb.
- */
-export interface AchievementMenuGroup {
-	title: string;
-	description: string;
-	links: AchievementLink[];
-}
-
 export interface AchievementDetail {
 	/**
 	 * Long-form paragraphs, rendered in order. Authored HTML is allowed, so
@@ -160,8 +150,6 @@ export interface Achievement {
 	tags: string[];
 	icon: AchievementIcon;
 	links?: AchievementLink[];
-	/** Grouped links with per-group descriptions, shown in the card's menu. */
-	menuGroups?: AchievementMenuGroup[];
 	/**
 	 * A highlighted note shown as a hover popup on the card. Used for PRs
 	 * merged into a non-default branch, where the card can otherwise look
@@ -879,42 +867,6 @@ export const ACHIEVEMENTS: Achievement[] = [
 				icon: 'code',
 			},
 		],
-		menuGroups: [
-			{
-				title: 'PR #367 — BigInt batching fix',
-				description:
-					'Fixes bulk execution performance by correcting the BigInt type check for values ≥ 2⁶³',
-				links: [
-					{
-						label: 'pull request #367',
-						href: 'https://github.com/mariadb-corporation/mariadb-connector-nodejs/pull/367',
-						icon: 'github',
-					},
-					{
-						label: 'commit #367',
-						href: 'https://github.com/mariadb-corporation/mariadb-connector-nodejs/commit/2978d5dc2b8ac081653bf8ef08169220e2bcef9d',
-						icon: 'code',
-					},
-				],
-			},
-			{
-				title: 'PR #369 — Pool connection leak',
-				description:
-					'Fixes connection leaks in the connection pool by tracking active connections using Set object identity',
-				links: [
-					{
-						label: 'pull request #369',
-						href: 'https://github.com/mariadb-corporation/mariadb-connector-nodejs/pull/369',
-						icon: 'github',
-					},
-					{
-						label: 'commit #369',
-						href: 'https://github.com/mariadb-corporation/mariadb-connector-nodejs/commit/2666699159f609c3108f642e5bcb998a5a388f52',
-						icon: 'code',
-					},
-				],
-			},
-		],
 		alert:
 			'Both PRs were merged into a non-target branch. Although they may appear closed without being merged, the merge commits confirm they were accepted.',
 		detail: {
@@ -984,6 +936,59 @@ export const ACHIEVEMENTS: Achievement[] = [
 				'25/25 CI checks; full 2232-test suite passes. Jira CONJ-1385; merged into develop.',
 			],
 			stack: ['Java', 'JDBC', 'MariaDB', 'Git'],
+		},
+	},
+	{
+		slug: 'mariadb-ai-plugins-106',
+		title: 'mariadb-corporation/ai-plugins #106',
+		category: 'open-source',
+		result: 'merged',
+		date: 'December 2026',
+		dateISO: '2026-12',
+		year: '2026',
+		summary: 'a merged test-runner fix that reports an all-skipped suite as SKIPPED.',
+		description:
+			'run_tests.py reported suites where every test was skipped as PASSED, because pytest exits 0 in that case. The runner now reads each suite\'s JUnit XML and reports SKIPPED (all tests skipped), excluding xfailed tests, with the exit code unchanged. Merged into main.',
+		tags: [
+			'open-source',
+			'mariadb',
+			'python',
+			'pytest',
+			'testing',
+			'junit-xml',
+			'ci',
+			'bug-fix',
+			'pull-request',
+			'merged',
+			'upstream',
+		],
+		icon: 'git-pull-request',
+		menu: true,
+		links: [
+			{
+				label: 'pull request',
+				href: 'https://github.com/mariadb-corporation/ai-plugins/pull/106',
+				icon: 'github',
+			},
+			{
+				label: 'merge commit',
+				href: 'https://github.com/mariadb-corporation/ai-plugins/commit/462e1cbee1495b040d2cf19a0aae28ec36a88fac',
+				icon: 'code',
+			},
+		],
+		detail: {
+			overview: [
+				'The test runner reported a suite as PASSED whenever pytest exited 0, but pytest also exits 0 when every test in a suite is skipped. That masked runs where nothing actually executed, for example a Pi with no reachable provider or OpenCode without auth. The problem was already written down in the project\'s gotchas file.',
+				'The fix adds an _all_skipped() helper that parses each suite\'s JUnit XML report, sums the tests and skipped counts, and subtracts xfailed tests, which did run. Missing or unparseable reports fall back to the previous PASSED behaviour, and stale reports are deleted before each run so an old file cannot influence the summary. The process exit code is unchanged. 3 files changed: the runner, 80 lines of new static tests, and the gotchas entry. Merged into main.',
+			],
+			highlights: [
+				'All-skipped suites now report SKIPPED (all tests skipped) instead of PASSED.',
+				'JUnit XML is the source of truth; missing or malformed reports fall back to PASSED.',
+				'xfailed tests are excluded, since they did run.',
+				'Stale JUnit reports are deleted before each suite run.',
+				'Exit code unchanged; 6 new static tests; 3 files changed.',
+			],
+			stack: ['Python', 'pytest', 'JUnit XML', 'Git'],
 		},
 	},
 ];
