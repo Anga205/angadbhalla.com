@@ -661,7 +661,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		result: 'speaker',
 		date: 'August 25, 2017',
 		year: '2017',
-		summary: 'I gave a talk on quantum physics at TEDxSNSCE.',
+		summary: 'a talk on quantum physics at TEDxSNSCE.',
 		description:
 			'"Magic of Quantum Physics", a TEDx talk delivered at TEDxSNSCE in 2017.',
 		tags: ['tedx', 'speaker', 'talk', 'community', 'quantum-physics', 'physics'],

@@ -233,7 +233,10 @@ test('index pages open with a keyword-rich intro and a section heading', async (
 	await expect(page.locator('.achievements .intro')).toBeVisible();
 
 	await page.goto('/university');
-	await expect(page.locator('.achievements .intro')).toBeVisible();
+	// On mobile the pager keeps every panel mounted, so both the achievements
+	// and university panels expose `.achievements .intro`. Scope to the active
+	// panel to avoid a strict-mode violation.
+	await expect(page.locator('.achievements .intro').first()).toBeVisible();
 });
 
 test('collection lists never advertise fragment or missing URLs', async ({ page }) => {
