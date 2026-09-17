@@ -15,6 +15,7 @@ const SLUGS = [
 	'mariadb-connector-nodejs-367-369',
 	'mariadb-connector-j-247',
 	'mariadb-ai-plugins-106',
+	'nginx-gateway-fabric-pr-6379',
 ] as const;
 
 /** Cards that open a link menu instead of a detail page. */
@@ -32,6 +33,7 @@ const MENU_SLUGS = [
 	'mariadb-connector-nodejs-367-369',
 	'mariadb-connector-j-247',
 	'mariadb-ai-plugins-106',
+	'nginx-gateway-fabric-pr-6379',
 ] as const;
 
 /** Everything else still has a long-form page. */
@@ -475,6 +477,7 @@ test('every menu card opens a menu with its links', async ({ page }) => {
 		'mariadb-corporation/mariadb-connector-nodejs #367 & #369',
 		'mariadb-corporation/mariadb-connector-j #247',
 		'mariadb-corporation/ai-plugins #106',
+		'nginx/nginx-gateway-fabric #6379',
 	]) {
 		await page.getByRole('button', { name: title }).click();
 
@@ -850,6 +853,29 @@ test('grafana pathfinder card links to the grafana-pathfinder-app PR', async ({ 
 		.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
 
 	expect(hrefs).toContain('https://github.com/grafana/grafana-pathfinder-app/pull/2555');
+});
+
+test('nginx gateway fabric card links to its PR and merge commit with no branch alert', async ({
+	page,
+}) => {
+	await page.goto('/achievements');
+
+	const card = page
+		.locator('.card')
+		.filter({ hasText: 'nginx/nginx-gateway-fabric #6379' })
+		.first();
+	await expect(card.locator('.card-tooltip')).toHaveCount(0);
+	await expect(card.locator('.card-status--alert')).toHaveCount(0);
+
+	await page.getByRole('button', { name: 'nginx/nginx-gateway-fabric #6379' }).click();
+
+	const hrefs = await page
+		.locator('dialog.menu[open] .menu-list a')
+		.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+	expect(hrefs).toEqual([
+		'https://github.com/nginx/nginx-gateway-fabric/pull/6379',
+		'https://github.com/nginx/nginx-gateway-fabric/commit/3454194d7b028ed4ee0950c5b55b1c9f7a49f4ad',
+	]);
 });
 
 test('mariadb-docker card links only to its PR and has no branch alert', async ({ page }) => {
