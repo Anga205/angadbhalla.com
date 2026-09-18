@@ -156,9 +156,34 @@ export interface Achievement {
 	 * closed without being merged.
 	 */
 	alert?: string;
+	/**
+	 * Technical depth within a category, higher first. Ties keep catalogue
+	 * order. Used to order the open-source group by substance, not by date.
+	 */
+	technicalRank?: number;
 	/** Gallery images. Entries without any simply have no gallery. */
 	images?: GalleryImage[];
 	detail: AchievementDetail;
+}
+
+/** Deepest fix first. Array#sort is stable, so equal ranks keep their order. */
+export function compareAchievements(a: Achievement, b: Achievement): number {
+	return (b.technicalRank ?? 0) - (a.technicalRank ?? 0);
+}
+
+/**
+ * Replaces only the open-source slots of a list with the same entries in
+ * ranked order. Other categories stay exactly where the catalogue put them,
+ * so every consumer of ACHIEVEMENTS sees one consistent order.
+ */
+function orderAchievements(items: Achievement[]): Achievement[] {
+	const ranked = items
+		.filter((achievement) => achievement.category === 'open-source')
+		.sort(compareAchievements);
+	let next = 0;
+	return items.map((achievement) =>
+		achievement.category === 'open-source' ? ranked[next++] : achievement,
+	);
 }
 
 /**
@@ -178,7 +203,7 @@ export function galleryFor(images?: GalleryImage[]): GalleryImage[] {
 	return images ?? [];
 }
 
-export const ACHIEVEMENTS: Achievement[] = [
+export const ACHIEVEMENTS: Achievement[] = orderAchievements([
 	{
 		slug: 'algomania-3',
 		title: 'Algomania 3.0',
@@ -689,6 +714,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'grafana-pathfinder-2555',
 		title: 'grafana/grafana-pathfinder-app #2555',
+		technicalRank: 40,
 		category: 'open-source',
 		result: 'merged',
 		date: 'November 2026',
@@ -733,6 +759,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'mariadb-docker-721',
 		title: 'MariaDB/mariadb-docker #721',
+		technicalRank: 70,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2026',
@@ -779,6 +806,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'mariadb-ai-plugins-106',
 		title: 'mariadb-corporation/ai-plugins #106',
+		technicalRank: 60,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2026',
@@ -832,6 +860,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'docker-pr-51670',
 		title: 'docker/docker #51670',
+		technicalRank: 10,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2025',
@@ -873,6 +902,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'mariadb-connector-nodejs-367-369',
 		title: 'mariadb-corporation/mariadb-connector-nodejs #367 & #369',
+		technicalRank: 80,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2026',
@@ -940,6 +970,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'mariadb-connector-j-247',
 		title: 'mariadb-corporation/mariadb-connector-j #247',
+		technicalRank: 75,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2026',
@@ -994,6 +1025,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'nginx-gateway-fabric-pr-6379',
 		title: 'nginx/nginx-gateway-fabric #6379',
+		technicalRank: 90,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2026',
@@ -1046,6 +1078,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'postmanlabs-httpbin-768',
 		title: 'postmanlabs/httpbin #768',
+		technicalRank: 50,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2026',
@@ -1094,6 +1127,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'systemd-pr-45296',
 		title: 'systemd/systemd #45296',
+		technicalRank: 100,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2026',
@@ -1146,7 +1180,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 			stack: ['C', 'systemd-resolved', 'DNS', 'DNSSEC', 'Git'],
 		},
 	},
-];
+]);
 
 export function getAchievement(slug: string): Achievement | undefined {
 	return ACHIEVEMENTS.find((achievement) => achievement.slug === slug);
