@@ -1043,6 +1043,54 @@ export const ACHIEVEMENTS: Achievement[] = [
 			stack: ['Go', 'NGINX', 'Gateway API', 'Git'],
 		},
 	},
+	{
+		slug: 'postmanlabs-httpbin-768',
+		title: 'postmanlabs/httpbin #768',
+		category: 'open-source',
+		result: 'merged',
+		date: 'December 2026',
+		dateISO: '2026-12',
+		year: '2026',
+		summary: 'a merged fix returning 400 instead of 500 for zero-count redirects.',
+		description:
+			'GET /redirect/0, /relative-redirect/0 and /absolute-redirect/0 hit assert n > 0 in httpbin/core.py, turning caller input into a 500. Replaced the assertions with a 400 through the existing error_response helper and added a regression test covering all three endpoints. Merged into master.',
+		tags: [
+			'open-source',
+			'postman',
+			'httpbin',
+			'python',
+			'flask',
+			'http',
+			'error-handling',
+			'bug-fix',
+			'pull-request',
+			'merged',
+			'upstream',
+		],
+		icon: 'git-pull-request',
+		menu: true,
+		links: [
+			{
+				label: 'pull request',
+				href: 'https://github.com/postmanlabs/httpbin/pull/768',
+				icon: 'github',
+			},
+		],
+		detail: {
+			overview: [
+				'httpbin exposes three redirect endpoints that take a hop count: /redirect/n, /relative-redirect/n and /absolute-redirect/n. A count of zero is caller input, but each handler began with assert n > 0, so requesting /redirect/0 aborted in the assertion and returned a 500. The server error implied the service was at fault when the request was simply invalid.',
+				'The fix replaces each assertion with an early error_response(400, "redirect count must be > 0"), reusing the helper httpbin already uses for other bad requests. Behaviour for n >= 1 is unchanged. A regression test requests zero from all three endpoints and asserts a 400 for each. Two files changed, +12/-3, no new dependencies; 131 tests passed with one skipped on Python 3.13, and all six CI checks were green. Merged into master.',
+			],
+			highlights: [
+				'Zero-count redirects returned 500 because assert n > 0 treated client input as a server fault.',
+				'All three handlers now return a 400 through the existing error_response helper.',
+				'Behaviour for n >= 1 is unchanged; no new dependencies.',
+				'Regression test covers /redirect/0, /relative-redirect/0 and /absolute-redirect/0.',
+				'131 passed, 1 skipped on Python 3.13; 6/6 CI checks green; merged into master.',
+			],
+			stack: ['Python', 'Flask', 'HTTP', 'Git'],
+		},
+	},
 ];
 
 export function getAchievement(slug: string): Achievement | undefined {
