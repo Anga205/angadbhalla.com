@@ -1091,6 +1091,61 @@ export const ACHIEVEMENTS: Achievement[] = [
 			stack: ['Python', 'Flask', 'HTTP', 'Git'],
 		},
 	},
+	{
+		slug: 'systemd-pr-45296',
+		title: 'systemd/systemd #45296',
+		category: 'open-source',
+		result: 'merged',
+		date: 'December 2026',
+		dateISO: '2026-12',
+		year: '2026',
+		summary: 'a merged resolver fix for EDNS0 NXDOMAIN replies with no SOA record.',
+		description:
+			'Some servers answer EDNS0 queries with an authoritative NXDOMAIN carrying no SOA record, while the same query without EDNS0 returns NOERROR. systemd-resolved treated the NXDOMAIN as final, so later lookups kept failing. The fix retries once at a lower feature level over UDP, reusing the SERVFAIL clamp machinery, and only remembers the downgrade when the retry succeeds. Merged into main for the next release.',
+		tags: [
+			'open-source',
+			'systemd',
+			'systemd-resolved',
+			'dns',
+			'edns0',
+			'nxdomain',
+			'dnssec',
+			'c',
+			'bug-fix',
+			'pull-request',
+			'merged',
+			'upstream',
+		],
+		icon: 'git-pull-request',
+		menu: true,
+		links: [
+			{
+				label: 'pull request',
+				href: 'https://github.com/systemd/systemd/pull/45296',
+				icon: 'github',
+			},
+			{
+				label: 'issue #45276',
+				href: 'https://github.com/systemd/systemd/issues/45276',
+				icon: 'external',
+			},
+		],
+		detail: {
+			overview: [
+				'systemd-resolved negotiates EDNS0 and the DO bit with each upstream, and clamps the feature level down when a server rejects them. Some servers answer an EDNS0 query with an authoritative NXDOMAIN that carries no SOA record, while the very same query without EDNS0 returns NOERROR. resolved accepted the NXDOMAIN as a valid answer, never downgraded, and every subsequent lookup against that server failed the same way.',
+				'The change recognises that specific reply and retries it once at a lower feature level, jumping straight to plain UDP because only one retry is allowed and stepping one level at a time would stop at EDNS0. It reuses the existing SERVFAIL clamp machinery, applies only over UDP and only when the reply carries no EDNS0 EDE (an EDE proves EDNS0 works), and stays out of the way under strict DNSSEC. The downgrade is made permanent only if the retry succeeds; NXDOMAIN-driven clamps are never stored on the server, so one authoritative answer behind a recursive upstream cannot pin it at plain UDP for hours. The retry also ignores stale cache, which would otherwise mask the NXDOMAIN the caller is entitled to. Regression tests in test-dns-transaction.c cover the EDNS0 and DO cases, EDE-bearing replies, and stale-cache behaviour. Fixes #45276; merged into main for the next release. Four files changed, +342/-13.',
+			],
+			highlights: [
+				'Empty NXDOMAIN at an EDNS0 level over UDP is retried once at a lower feature level instead of being accepted as final.',
+				'Jumps straight to plain UDP; TCP/DoT levels and strict DNSSEC are unaffected.',
+				'Replies carrying an EDE are left alone because EDE proves EDNS0 works.',
+				'Downgrade is remembered only when the retry succeeds, and NXDOMAIN clamps never demote the server.',
+				'The retry skips stale cache so the NXDOMAIN reaches the caller.',
+				'Regression coverage in test-dns-transaction.c; fixes #45276; merged into main for the next release.',
+			],
+			stack: ['C', 'systemd-resolved', 'DNS', 'DNSSEC', 'Git'],
+		},
+	},
 ];
 
 export function getAchievement(slug: string): Achievement | undefined {

@@ -17,6 +17,7 @@ const SLUGS = [
 	'mariadb-ai-plugins-106',
 	'nginx-gateway-fabric-pr-6379',
 	'postmanlabs-httpbin-768',
+	'systemd-pr-45296',
 ] as const;
 
 /** Cards that open a link menu instead of a detail page. */
@@ -36,6 +37,7 @@ const MENU_SLUGS = [
 	'mariadb-ai-plugins-106',
 	'nginx-gateway-fabric-pr-6379',
 	'postmanlabs-httpbin-768',
+	'systemd-pr-45296',
 ] as const;
 
 /** Everything else still has a long-form page. */
