@@ -161,6 +161,12 @@ export interface Achievement {
 	 * order. Used to order the open-source group by substance, not by date.
 	 */
 	technicalRank?: number;
+	/**
+	 * Merged into a branch other than the upstream default (for example
+	 * MariaDB Corporation's develop). Kept at the bottom of the open-source
+	 * group so a PR GitHub shows as merely closed never leads the list.
+	 */
+	nonTargetMerge?: boolean;
 	/** Gallery images. Entries without any simply have no gallery. */
 	images?: GalleryImage[];
 	detail: AchievementDetail;
@@ -168,6 +174,9 @@ export interface Achievement {
 
 /** Deepest fix first. Array#sort is stable, so equal ranks keep their order. */
 export function compareAchievements(a: Achievement, b: Achievement): number {
+	const aBottom = a.nonTargetMerge ? 1 : 0;
+	const bBottom = b.nonTargetMerge ? 1 : 0;
+	if (aBottom !== bBottom) return aBottom - bBottom;
 	return (b.technicalRank ?? 0) - (a.technicalRank ?? 0);
 }
 
@@ -903,6 +912,7 @@ export const ACHIEVEMENTS: Achievement[] = orderAchievements([
 		slug: 'mariadb-connector-nodejs-367-369',
 		title: 'mariadb-corporation/mariadb-connector-nodejs #367 & #369',
 		technicalRank: 80,
+		nonTargetMerge: true,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2026',
@@ -971,6 +981,7 @@ export const ACHIEVEMENTS: Achievement[] = orderAchievements([
 		slug: 'mariadb-connector-j-247',
 		title: 'mariadb-corporation/mariadb-connector-j #247',
 		technicalRank: 75,
+		nonTargetMerge: true,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2026',

@@ -70,6 +70,29 @@ test('achievements index groups every achievement into sections', async ({ page 
 	).toHaveCount(0);
 });
 
+test('open-source cards rank depth first and keep MariaDB non-target merges last', async ({
+	page,
+}) => {
+	await page.goto('/achievements');
+
+	const group = page.locator('section[aria-labelledby="group-open-source"]');
+	const titles = await group.locator('.card').evaluateAll((cards) =>
+		cards.map((card) => card.querySelector('h3 > *')?.textContent?.trim() ?? ''),
+	);
+
+	expect(titles).toEqual([
+		'systemd/systemd #45296',
+		'nginx/nginx-gateway-fabric #6379',
+		'MariaDB/mariadb-docker #721',
+		'mariadb-corporation/ai-plugins #106',
+		'postmanlabs/httpbin #768',
+		'grafana/grafana-pathfinder-app #2555',
+		'docker/docker #51670',
+		'mariadb-corporation/mariadb-connector-nodejs #367 & #369',
+		'mariadb-corporation/mariadb-connector-j #247',
+	]);
+});
+
 test('group headings show only the title, with the count and blurb kept out of view', async ({ page }) => {
 	await page.goto('/achievements');
 
