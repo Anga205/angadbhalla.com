@@ -218,7 +218,7 @@ test('every index page carries keyword metadata', async ({ page }) => {
 		'self-hosted',
 		'competitive programming',
 		'pes university',
-		'bengaluru',
+		'bangalore',
 	]) {
 		expect(joined, term).toContain(term);
 	}

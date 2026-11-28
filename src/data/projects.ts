@@ -90,7 +90,7 @@ export const PROJECTS: Project[] = [
 	},
 	{
 		id: 'portfolio',
-		name: 'Portfolio',
+		name: 'angadbhalla.com',
 		summary: 'this site. terminal first, no framework runtime.',
 		description:
 			'Astro, Tailwind, and a lot of hand-written CSS. The sidebar is a real route, and Monaco only loads when a project needs it.',

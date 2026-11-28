@@ -17,7 +17,7 @@ export const SITE_LOCALE = 'en_IN';
 
 /** Fallback description for pages that do not supply their own. */
 export const SITE_DESCRIPTION =
-	'Angad Bhalla — computer science student at PES University, Bengaluru. Systems software, small binaries, and boring infrastructure.';
+	'Angad Bhalla — computer science student at PES University, Bangalore. Systems software, small binaries, and boring infrastructure.';
 
 /** Social preview image, relative to the site root. */
 export const OG_IMAGE_PATH = '/og.jpg';

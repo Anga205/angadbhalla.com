@@ -10,6 +10,7 @@ const SLUGS = [
 	'vosd-drive',
 	'tedx-speaker',
 	'docker-pr-51670',
+	'grafana-pathfinder-2555',
 ] as const;
 
 /** Cards that open a link menu instead of a detail page. */
@@ -22,6 +23,7 @@ const MENU_SLUGS = [
 	'vosd-drive',
 	'tedx-speaker',
 	'docker-pr-51670',
+	'grafana-pathfinder-2555',
 ] as const;
 
 /** Everything else still has a long-form page. */
@@ -460,6 +462,7 @@ test('every menu card opens a menu with its links', async ({ page }) => {
 		'VOSD Newspaper Drive',
 		'TEDx Speaker',
 		'docker/docker #51670',
+		'grafana/grafana-pathfinder-app #2555',
 	]) {
 		await page.getByRole('button', { name: title }).click();
 
@@ -823,6 +826,18 @@ test('docker pull request card links to the docker/docker PR', async ({ page }) 
 		.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
 
 	expect(hrefs).toContain('https://github.com/docker/docker/pull/51670');
+});
+
+test('grafana pathfinder card links to the grafana-pathfinder-app PR', async ({ page }) => {
+	await page.goto('/achievements');
+
+	await page.getByRole('button', { name: 'grafana/grafana-pathfinder-app #2555' }).click();
+
+	const hrefs = await page
+		.locator('dialog.menu[open] .menu-list a')
+		.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+
+	expect(hrefs).toContain('https://github.com/grafana/grafana-pathfinder-app/pull/2555');
 });
 
 test('lightbox close button dismisses the dialog', async ({ page }) => {

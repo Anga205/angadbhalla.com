@@ -12,10 +12,10 @@ export const PROFILE = {
 	/** Short handle used in terminal-style chrome. */
 	handle: 'anga',
 	/** One-line positioning statement. */
-	headline: 'Computer science student and software engineer in Bengaluru.',
+	headline: 'Computer science student and software engineer in Bangalore.',
 	/** Longer, keyword-bearing summary for metadata and LLM indexes. */
 	description:
-		'Angad Bhalla is a computer science and engineering student at PES University, Bengaluru (2023–2027). He builds systems software: self-hosted file storage, sandboxed code execution, and small operating systems. He has won first place at IEEE Kalpana 2025, Algomania 3.0, and Tensor 2026, and has had a change merged into Docker.',
+		'Angad Bhalla is a computer science and engineering student at PES University, Bangalore (2023–2027). He builds systems software: self-hosted file storage, sandboxed code execution, and small operating systems. He has won first place at IEEE Kalpana 2025, Algomania 3.0, and Tensor 2026, and has had a change merged into Docker.',
 	/** Current role. */
 	jobTitle: 'Software Engineer',
 	/** Where he studies. */
@@ -23,16 +23,14 @@ export const PROFILE = {
 		name: 'PES University',
 		alternateName: 'PESU',
 		url: 'https://pes.edu/',
-		addressLocality: 'Bengaluru',
-		addressRegion: 'Karnataka',
+		addressLocality: 'Bangalore',
 		addressCountry: 'IN',
 	},
 	/** Study period, used for `alumniOf` and the home page copy. */
 	studyPeriod: { start: '2023', end: '2027' },
 	/** Where he is based. */
 	address: {
-		addressLocality: 'Bengaluru',
-		addressRegion: 'Karnataka',
+		addressLocality: 'Bangalore',
 		addressCountry: 'IN',
 	},
 	/** Primary contact address. */
