@@ -33,6 +33,7 @@ import {
 	ExternalLink,
 	Youtube,
 	FileText,
+	TriangleAlert,
 } from 'lucide-astro';
 import {
 	hasDetailPage,
@@ -101,7 +102,7 @@ const detailHref = achievement.href ?? `${detailBase}/${achievement.slug}`;
 
 <li
 	class:list={[
-		'card relative flex flex-col overflow-hidden rounded-md border border-[#3d3846] bg-[#1c1c1c] hover:border-[#5a5560] focus-within:outline-1 focus-within:outline-[#26a269] focus-within:outline-offset-2',
+		'card relative flex flex-col rounded-md border border-[#3d3846] bg-[#1c1c1c] hover:border-[#5a5560] focus-within:outline-1 focus-within:outline-[#26a269] focus-within:outline-offset-2',
 		isRole && 'card--role',
 	]}
 	data-medal={achievement.medal}
@@ -120,6 +121,16 @@ const detailHref = achievement.href ?? `${detailBase}/${achievement.slug}`;
 		{
 			menuCard ? (
 				<span class="card-actions flex items-center gap-1">
+					{achievement.alert && (
+						<span
+							class="card-status card-status--alert"
+							title={achievement.alert}
+							aria-describedby={`tip-${achievement.slug}`}
+						>
+							<TriangleAlert size={13} strokeWidth={2} aria-hidden="true" />
+							<span class="card-status-label">Non-Target Merge</span>
+						</span>
+					)}
 					{achievement.pageMenu && (
 						<a
 							class="card-action inline-flex size-4.5 items-center justify-center rounded-[3px] text-[#8a8a8a] no-underline hover:bg-[#3d3846] hover:text-[#deddda] focus-visible:outline focus-visible:outline-[#26a269] focus-visible:outline-offset-1"
@@ -224,8 +235,15 @@ const detailHref = achievement.href ?? `${detailBase}/${achievement.slug}`;
 					{achievement.description}
 				</p>
 			)}
+
 		</div>
 	</div>
+
+	{achievement.alert && (
+		<span class="card-tooltip" role="tooltip" id={`tip-${achievement.slug}`}>
+			{achievement.alert}
+		</span>
+	)}
 </li>
 
 <style>
@@ -329,5 +347,73 @@ const detailHref = achievement.href ?? `${detailBase}/${achievement.slug}`;
 
 	.card:hover .card-open {
 		color: #26a269;
+	}
+
+	/* A warning badge in the headerbar for PRs merged into a non-default
+	   branch, mirroring the archived badge on project cards. */
+	.card-status {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		margin-right: 0.25rem;
+		color: #a5a3a9;
+		font-size: 0.625rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.card-status--alert {
+		gap: 0.2rem;
+		color: #f9c23c;
+	}
+
+	.card-status-label {
+		font-size: 0.5625rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	/*
+	 * The explanation hangs below the card on hover/focus, like the archived
+	 * project tooltip. It floats above the grid so it never reflows the card
+	 * or covers its own title and summary.
+	 */
+	.card-tooltip {
+		position: absolute;
+		top: calc(100% + 0.4rem);
+		right: 0;
+		z-index: 20;
+		width: max-content;
+		max-width: min(19rem, calc(100vw - 3rem));
+		padding: 0.4rem 0.5rem;
+		border: 1px solid #6b5a2a;
+		border-radius: 4px;
+		background: #2a2416;
+		box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+		color: #f9c23c;
+		font-size: 0.6875rem;
+		line-height: 1.45;
+		text-align: left;
+		pointer-events: none;
+		opacity: 0;
+		visibility: hidden;
+		transform: translateY(-2px);
+		transition:
+			opacity 120ms ease-out,
+			transform 120ms ease-out,
+			visibility 120ms;
+	}
+
+	.card:hover .card-tooltip,
+	.card:focus-within .card-tooltip {
+		opacity: 1;
+		visibility: visible;
+		transform: translateY(0);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.card-tooltip {
+			transition: none;
+		}
 	}
 </style>
