@@ -144,26 +144,15 @@ const menuCards = groups
 			external: true,
 		});
 
-		// Grouped cards show their links inside described sections, so the flat
-		// list only carries the "Activity Description" entry (when present).
+		// The "Activity Description" entry (when present) comes first, then the
+		// card's external links.
 		const menuLinks: MenuLink[] = [
 			...(pageHref ? [{ label: 'Activity Description', href: pageHref, icon: FileText }] : []),
-			...(achievement.menuGroups ? [] : links.map(toMenuLink)),
+			...links.map(toMenuLink),
 		];
 
-		const menuGroups = achievement.menuGroups?.map((group) => ({
-			title: group.title,
-			description: group.description,
-			links: group.links.map(toMenuLink),
-		}));
-
 		return (
-			<LinkMenu
-				id={`menu-${achievement.slug}`}
-				title={achievement.title}
-				links={menuLinks}
-				groups={menuGroups}
-			/>
+			<LinkMenu id={`menu-${achievement.slug}`} title={achievement.title} links={menuLinks} />
 		);
 	})
 }

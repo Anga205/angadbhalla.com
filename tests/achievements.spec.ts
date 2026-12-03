@@ -14,6 +14,7 @@ const SLUGS = [
 	'mariadb-docker-721',
 	'mariadb-connector-nodejs-367-369',
 	'mariadb-connector-j-247',
+	'mariadb-ai-plugins-106',
 ] as const;
 
 /** Cards that open a link menu instead of a detail page. */
@@ -30,6 +31,7 @@ const MENU_SLUGS = [
 	'mariadb-docker-721',
 	'mariadb-connector-nodejs-367-369',
 	'mariadb-connector-j-247',
+	'mariadb-ai-plugins-106',
 ] as const;
 
 /** Everything else still has a long-form page. */
@@ -472,6 +474,7 @@ test('every menu card opens a menu with its links', async ({ page }) => {
 		'MariaDB/mariadb-docker #721',
 		'mariadb-corporation/mariadb-connector-nodejs #367 & #369',
 		'mariadb-corporation/mariadb-connector-j #247',
+		'mariadb-corporation/ai-plugins #106',
 	]) {
 		await page.getByRole('button', { name: title }).click();
 
@@ -868,6 +871,7 @@ test('mariadb-docker card links only to its PR and has no branch alert', async (
 const MARIADB_CORPORATION_PRS = [
 	{
 		title: 'mariadb-corporation/mariadb-connector-nodejs #367 & #369',
+		alert: /Both PRs were merged into a non-target branch/,
 		links: [
 			'https://github.com/mariadb-corporation/mariadb-connector-nodejs/pull/367',
 			'https://github.com/mariadb-corporation/mariadb-connector-nodejs/commit/2978d5dc2b8ac081653bf8ef08169220e2bcef9d',
@@ -877,6 +881,7 @@ const MARIADB_CORPORATION_PRS = [
 	},
 	{
 		title: 'mariadb-corporation/mariadb-connector-j #247',
+		alert: /This PR was merged into a non-target branch/,
 		links: [
 			'https://github.com/mariadb-corporation/mariadb-connector-j/pull/247',
 			'https://github.com/mariadb-corporation/mariadb-connector-j/commit/3515f3f51c3e0f48961c1941a0060afa29b93e98',
@@ -884,7 +889,7 @@ const MARIADB_CORPORATION_PRS = [
 	},
 ] as const;
 
-for (const { title, links } of MARIADB_CORPORATION_PRS) {
+for (const { title, alert, links } of MARIADB_CORPORATION_PRS) {
 	test(`${title} shows the Non-Target Merge popup and its links`, async ({ page }) => {
 		await page.goto('/achievements');
 
@@ -896,8 +901,7 @@ for (const { title, links } of MARIADB_CORPORATION_PRS) {
 		await expect(badge).toContainText('Non-Target Merge');
 		await expect(tooltip).toHaveCount(1);
 		await expect(tooltip).toHaveAttribute('role', 'tooltip');
-		await expect(tooltip).toContainText('develop');
-		await expect(tooltip).toContainText(/Scroll down in (the|each) PR/);
+		await expect(tooltip).toContainText(alert);
 		await expect(tooltip).toBeHidden();
 
 		await card.hover();
@@ -913,7 +917,7 @@ for (const { title, links } of MARIADB_CORPORATION_PRS) {
 	});
 }
 
-test('the merged nodejs card separates PR #367 and #369 with descriptions', async ({ page }) => {
+test('the merged nodejs card lists its four links without per-PR descriptions', async ({ page }) => {
 	await page.goto('/achievements');
 
 	await page
@@ -921,31 +925,37 @@ test('the merged nodejs card separates PR #367 and #369 with descriptions', asyn
 		.click();
 
 	const menu = page.locator('dialog.menu[open]');
-	const groups = menu.locator('.menu-group');
-	await expect(groups).toHaveCount(2);
 
-	const first = groups.nth(0);
-	await expect(first.locator('.menu-group-title')).toHaveText('PR #367 — BigInt batching fix');
-	await expect(first.locator('.menu-group-description')).toContainText('FieldType.NEWDECIMAL');
-	await expect(first.locator('.menu-group-description')).toContainText('CONJS-396');
-	const firstHrefs = await first
+	// The popup is a flat link list: no grouped sections or blurbs.
+	await expect(menu.locator('.menu-group')).toHaveCount(0);
+	await expect(menu.locator('.menu-group-description')).toHaveCount(0);
+
+	const hrefs = await menu
 		.locator('.menu-list a')
 		.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
-	expect(firstHrefs).toEqual([
+	expect(hrefs).toEqual([
 		'https://github.com/mariadb-corporation/mariadb-connector-nodejs/pull/367',
 		'https://github.com/mariadb-corporation/mariadb-connector-nodejs/commit/2978d5dc2b8ac081653bf8ef08169220e2bcef9d',
-	]);
-
-	const second = groups.nth(1);
-	await expect(second.locator('.menu-group-title')).toHaveText('PR #369 — Pool connection leak');
-	await expect(second.locator('.menu-group-description')).toContainText('MySQL Router');
-	await expect(second.locator('.menu-group-description')).toContainText('307 unit tests');
-	const secondHrefs = await second
-		.locator('.menu-list a')
-		.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
-	expect(secondHrefs).toEqual([
 		'https://github.com/mariadb-corporation/mariadb-connector-nodejs/pull/369',
 		'https://github.com/mariadb-corporation/mariadb-connector-nodejs/commit/2666699159f609c3108f642e5bcb998a5a388f52',
+	]);
+});
+
+test('the ai-plugins card links to its PR and merge commit with no branch alert', async ({ page }) => {
+	await page.goto('/achievements');
+
+	const card = page.locator('.card').filter({ hasText: 'mariadb-corporation/ai-plugins #106' }).first();
+	await expect(card.locator('.card-tooltip')).toHaveCount(0);
+	await expect(card.locator('.card-status--alert')).toHaveCount(0);
+
+	await page.getByRole('button', { name: 'mariadb-corporation/ai-plugins #106' }).click();
+
+	const hrefs = await page
+		.locator('dialog.menu[open] .menu-list a')
+		.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+	expect(hrefs).toEqual([
+		'https://github.com/mariadb-corporation/ai-plugins/pull/106',
+		'https://github.com/mariadb-corporation/ai-plugins/commit/462e1cbee1495b040d2cf19a0aae28ec36a88fac',
 	]);
 });
 

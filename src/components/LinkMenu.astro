@@ -23,13 +23,6 @@ export interface MenuLink {
 	external?: boolean;
 }
 
-/** A titled, described section of links, used when one card covers several changes. */
-export interface MenuGroup {
-	title: string;
-	description: string;
-	links: MenuLink[];
-}
-
 interface Props {
 	/** Dialog id. The opener button references this via `data-menu`. */
 	id: string;
@@ -37,11 +30,9 @@ interface Props {
 	title: string;
 	/** Links to list, in order. */
 	links: MenuLink[];
-	/** Optional grouped sections with descriptions, shown above the flat list. */
-	groups?: MenuGroup[];
 }
 
-const { id, title, links, groups = [] } = Astro.props;
+const { id, title, links } = Astro.props;
 ---
 
 <dialog class="menu" id={id} aria-label={`${title} links`}>
@@ -52,32 +43,6 @@ const { id, title, links, groups = [] } = Astro.props;
 				<X size={13} strokeWidth={1.5} aria-hidden="true" />
 			</button>
 		</div>
-
-		{
-			groups.map((group) => (
-				<section class="menu-group">
-					<h3 class="menu-group-title">{group.title}</h3>
-					<p class="menu-group-description">{group.description}</p>
-					<ul class="menu-list">
-						{group.links.map((link) => {
-							const Icon = link.icon;
-							return (
-								<li>
-									<a
-										href={link.href}
-										{...(link.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-									>
-										<Icon size={14} strokeWidth={1.5} aria-hidden="true" />
-										<span class="menu-label">{link.label}</span>
-										<ArrowUpRight size={12} strokeWidth={1.5} aria-hidden="true" />
-									</a>
-								</li>
-							);
-						})}
-					</ul>
-				</section>
-			))
-		}
 
 		<ul class="menu-list">
 			{
@@ -163,34 +128,6 @@ const { id, title, links, groups = [] } = Astro.props;
 	.menu-close:focus-visible {
 		outline: 1px solid #26a269;
 		outline-offset: 1px;
-	}
-
-	.menu-group {
-		padding: 0.6rem 0.6rem 0.35rem;
-		border-bottom: 1px solid #3d3846;
-	}
-
-	.menu-group + .menu-group {
-		border-top: 1px solid #262626;
-	}
-
-	.menu-group-title {
-		margin: 0 0 0.3rem;
-		color: #26a269;
-		font-size: 0.75rem;
-		font-weight: 500;
-	}
-
-	.menu-group-description {
-		margin: 0 0 0.5rem;
-		color: #a5a3a9;
-		font-size: 0.6875rem;
-		line-height: 1.5;
-	}
-
-	.menu-group .menu-list {
-		margin: -0.35rem -0.35rem 0;
-		padding: 0;
 	}
 
 	.menu-list {
