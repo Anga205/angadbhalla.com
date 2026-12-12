@@ -661,7 +661,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		result: 'speaker',
 		date: 'August 25, 2017',
 		year: '2017',
-		summary: 'I gave a talk on quantum physics at TEDxSNSCE.',
+		summary: 'a talk on quantum physics at TEDxSNSCE.',
 		description:
 			'"Magic of Quantum Physics", a TEDx talk delivered at TEDxSNSCE in 2017.',
 		tags: ['tedx', 'speaker', 'talk', 'community', 'quantum-physics', 'physics'],
@@ -989,6 +989,58 @@ export const ACHIEVEMENTS: Achievement[] = [
 				'25/25 CI checks; full 2232-test suite passes. Jira CONJ-1385; merged into develop.',
 			],
 			stack: ['Java', 'JDBC', 'MariaDB', 'Git'],
+		},
+	},
+	{
+		slug: 'nginx-gateway-fabric-pr-6379',
+		title: 'nginx/nginx-gateway-fabric #6379',
+		category: 'open-source',
+		result: 'merged',
+		date: 'December 2026',
+		dateISO: '2026-12',
+		year: '2026',
+		summary: 'a merged fix that keeps generated NGINX config byte-stable to avoid unnecessary reloads.',
+		description:
+			'Sorted the port keys in portPathRules.buildServers() and the SnippetsFilter keys in buildSnippetsForContext() so identical inputs produce byte-identical http.conf on every graph rebuild. That stops the agent from reloading NGINX and sending GOAWAY to in-flight HTTP/2 and gRPC connections when nothing changed. Merged into main; closes #6375.',
+		tags: [
+			'open-source',
+			'nginx',
+			'nginx-gateway-fabric',
+			'go',
+			'determinism',
+			'config-generation',
+			'bug-fix',
+			'pull-request',
+			'merged',
+			'upstream',
+		],
+		icon: 'git-pull-request',
+		menu: true,
+		links: [
+			{
+				label: 'pull request',
+				href: 'https://github.com/nginx/nginx-gateway-fabric/pull/6379',
+				icon: 'github',
+			},
+			{
+				label: 'merge commit',
+				href: 'https://github.com/nginx/nginx-gateway-fabric/commit/3454194d7b028ed4ee0950c5b55b1c9f7a49f4ad',
+				icon: 'code',
+			},
+		],
+		detail: {
+			overview: [
+				'NGINX Gateway Fabric generates http.conf from the Gateway API graph on every rebuild. Two builders iterated Go maps without sorting: portPathRules.buildServers() grouped server blocks by listener port, and buildSnippetsForContext() emitted include lines for SnippetsFilters in the same context. Go randomizes map iteration order, so identical inputs produced byte-different config on each rebuild. The agent detected a config change and reloaded NGINX, closing in-flight HTTP/2 and gRPC connections with GOAWAY even though nothing had changed. This is the same class of issue already fixed for other map-derived config in #5486, #5625, and #5805.',
+				'The fix sorts the port keys before building server groups and sorts the SnippetsFilter keys by namespace and name before building includes. The existing per-port hostname sort is preserved, and no configuration semantics, defaults, or reload behaviour change. Two order-sensitive unit tests call both builders repeatedly and assert the full output order; the port test uses two hostnames per port after review feedback. go test with -count=100, the full unit suite, and gofmt all pass. The PR was reviewed by NutsaB and salonichf5, with lint formatting folded into the original commit, and merged into main with 43 CI checks green.',
+			],
+			highlights: [
+				'Sorted listener port keys before building server groups in portPathRules.buildServers().',
+				'Sorted SnippetsFilter keys by namespace/name before building includes in buildSnippetsForContext().',
+				'Preserved the existing hostname sort within each port; no config semantics or reload behaviour changed.',
+				'Order-sensitive tests run 20 times and assert the full (port, hostname) sequence, plus -count=100.',
+				'Merged into main after two approvals with 43 CI checks green; closes #6375.',
+			],
+			stack: ['Go', 'NGINX', 'Gateway API', 'Git'],
 		},
 	},
 ];
