@@ -156,9 +156,43 @@ export interface Achievement {
 	 * closed without being merged.
 	 */
 	alert?: string;
+	/**
+	 * Technical depth within a category, higher first. Ties keep catalogue
+	 * order. Used to order the open-source group by substance, not by date.
+	 */
+	technicalRank?: number;
+	/**
+	 * Merged into a branch other than the upstream default (for example
+	 * MariaDB Corporation's develop). Kept at the bottom of the open-source
+	 * group so a PR GitHub shows as merely closed never leads the list.
+	 */
+	nonTargetMerge?: boolean;
 	/** Gallery images. Entries without any simply have no gallery. */
 	images?: GalleryImage[];
 	detail: AchievementDetail;
+}
+
+/** Deepest fix first. Array#sort is stable, so equal ranks keep their order. */
+export function compareAchievements(a: Achievement, b: Achievement): number {
+	const aBottom = a.nonTargetMerge ? 1 : 0;
+	const bBottom = b.nonTargetMerge ? 1 : 0;
+	if (aBottom !== bBottom) return aBottom - bBottom;
+	return (b.technicalRank ?? 0) - (a.technicalRank ?? 0);
+}
+
+/**
+ * Replaces only the open-source slots of a list with the same entries in
+ * ranked order. Other categories stay exactly where the catalogue put them,
+ * so every consumer of ACHIEVEMENTS sees one consistent order.
+ */
+function orderAchievements(items: Achievement[]): Achievement[] {
+	const ranked = items
+		.filter((achievement) => achievement.category === 'open-source')
+		.sort(compareAchievements);
+	let next = 0;
+	return items.map((achievement) =>
+		achievement.category === 'open-source' ? ranked[next++] : achievement,
+	);
 }
 
 /**
@@ -178,7 +212,7 @@ export function galleryFor(images?: GalleryImage[]): GalleryImage[] {
 	return images ?? [];
 }
 
-export const ACHIEVEMENTS: Achievement[] = [
+export const ACHIEVEMENTS: Achievement[] = orderAchievements([
 	{
 		slug: 'algomania-3',
 		title: 'Algomania 3.0',
@@ -689,6 +723,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'grafana-pathfinder-2555',
 		title: 'grafana/grafana-pathfinder-app #2555',
+		technicalRank: 40,
 		category: 'open-source',
 		result: 'merged',
 		date: 'November 2026',
@@ -733,6 +768,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'mariadb-docker-721',
 		title: 'MariaDB/mariadb-docker #721',
+		technicalRank: 70,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2026',
@@ -779,6 +815,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'mariadb-ai-plugins-106',
 		title: 'mariadb-corporation/ai-plugins #106',
+		technicalRank: 60,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2026',
@@ -832,6 +869,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'docker-pr-51670',
 		title: 'docker/docker #51670',
+		technicalRank: 10,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2025',
@@ -873,6 +911,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'mariadb-connector-nodejs-367-369',
 		title: 'mariadb-corporation/mariadb-connector-nodejs #367 & #369',
+		technicalRank: 80,
+		nonTargetMerge: true,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2026',
@@ -940,6 +980,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'mariadb-connector-j-247',
 		title: 'mariadb-corporation/mariadb-connector-j #247',
+		technicalRank: 75,
+		nonTargetMerge: true,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2026',
@@ -994,6 +1036,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		slug: 'nginx-gateway-fabric-pr-6379',
 		title: 'nginx/nginx-gateway-fabric #6379',
+		technicalRank: 90,
 		category: 'open-source',
 		result: 'merged',
 		date: 'December 2026',
@@ -1043,7 +1086,112 @@ export const ACHIEVEMENTS: Achievement[] = [
 			stack: ['Go', 'NGINX', 'Gateway API', 'Git'],
 		},
 	},
-];
+	{
+		slug: 'postmanlabs-httpbin-768',
+		title: 'postmanlabs/httpbin #768',
+		technicalRank: 50,
+		category: 'open-source',
+		result: 'merged',
+		date: 'December 2026',
+		dateISO: '2026-12',
+		year: '2026',
+		summary: 'a merged fix returning 400 instead of 500 for zero-count redirects.',
+		description:
+			'GET /redirect/0, /relative-redirect/0 and /absolute-redirect/0 hit assert n > 0 in httpbin/core.py, turning caller input into a 500. Replaced the assertions with a 400 through the existing error_response helper and added a regression test covering all three endpoints. Merged into master.',
+		tags: [
+			'open-source',
+			'postman',
+			'httpbin',
+			'python',
+			'flask',
+			'http',
+			'error-handling',
+			'bug-fix',
+			'pull-request',
+			'merged',
+			'upstream',
+		],
+		icon: 'git-pull-request',
+		menu: true,
+		links: [
+			{
+				label: 'pull request',
+				href: 'https://github.com/postmanlabs/httpbin/pull/768',
+				icon: 'github',
+			},
+		],
+		detail: {
+			overview: [
+				'httpbin exposes three redirect endpoints that take a hop count: /redirect/n, /relative-redirect/n and /absolute-redirect/n. A count of zero is caller input, but each handler began with assert n > 0, so requesting /redirect/0 aborted in the assertion and returned a 500. The server error implied the service was at fault when the request was simply invalid.',
+				'The fix replaces each assertion with an early error_response(400, "redirect count must be > 0"), reusing the helper httpbin already uses for other bad requests. Behaviour for n >= 1 is unchanged. A regression test requests zero from all three endpoints and asserts a 400 for each. Two files changed, +12/-3, no new dependencies; 131 tests passed with one skipped on Python 3.13, and all six CI checks were green. Merged into master.',
+			],
+			highlights: [
+				'Zero-count redirects returned 500 because assert n > 0 treated client input as a server fault.',
+				'All three handlers now return a 400 through the existing error_response helper.',
+				'Behaviour for n >= 1 is unchanged; no new dependencies.',
+				'Regression test covers /redirect/0, /relative-redirect/0 and /absolute-redirect/0.',
+				'131 passed, 1 skipped on Python 3.13; 6/6 CI checks green; merged into master.',
+			],
+			stack: ['Python', 'Flask', 'HTTP', 'Git'],
+		},
+	},
+	{
+		slug: 'systemd-pr-45296',
+		title: 'systemd/systemd #45296',
+		technicalRank: 100,
+		category: 'open-source',
+		result: 'merged',
+		date: 'December 2026',
+		dateISO: '2026-12',
+		year: '2026',
+		summary: 'a merged resolver fix for EDNS0 NXDOMAIN replies with no SOA record.',
+		description:
+			'Some servers answer EDNS0 queries with an authoritative NXDOMAIN carrying no SOA record, while the same query without EDNS0 returns NOERROR. systemd-resolved treated the NXDOMAIN as final, so later lookups kept failing. The fix retries once at a lower feature level over UDP, reusing the SERVFAIL clamp machinery, and only remembers the downgrade when the retry succeeds. Merged into main for the next release.',
+		tags: [
+			'open-source',
+			'systemd',
+			'systemd-resolved',
+			'dns',
+			'edns0',
+			'nxdomain',
+			'dnssec',
+			'c',
+			'bug-fix',
+			'pull-request',
+			'merged',
+			'upstream',
+		],
+		icon: 'git-pull-request',
+		menu: true,
+		links: [
+			{
+				label: 'pull request',
+				href: 'https://github.com/systemd/systemd/pull/45296',
+				icon: 'github',
+			},
+			{
+				label: 'issue #45276',
+				href: 'https://github.com/systemd/systemd/issues/45276',
+				icon: 'external',
+			},
+		],
+		detail: {
+			overview: [
+				'systemd-resolved negotiates EDNS0 and the DO bit with each upstream, and clamps the feature level down when a server rejects them. Some servers answer an EDNS0 query with an authoritative NXDOMAIN that carries no SOA record, while the very same query without EDNS0 returns NOERROR. resolved accepted the NXDOMAIN as a valid answer, never downgraded, and every subsequent lookup against that server failed the same way.',
+				'The change recognises that specific reply and retries it once at a lower feature level, jumping straight to plain UDP because only one retry is allowed and stepping one level at a time would stop at EDNS0. It reuses the existing SERVFAIL clamp machinery, applies only over UDP and only when the reply carries no EDNS0 EDE (an EDE proves EDNS0 works), and stays out of the way under strict DNSSEC. The downgrade is made permanent only if the retry succeeds; NXDOMAIN-driven clamps are never stored on the server, so one authoritative answer behind a recursive upstream cannot pin it at plain UDP for hours. The retry also ignores stale cache, which would otherwise mask the NXDOMAIN the caller is entitled to. Regression tests in test-dns-transaction.c cover the EDNS0 and DO cases, EDE-bearing replies, and stale-cache behaviour. Fixes #45276; merged into main for the next release. Four files changed, +342/-13.',
+			],
+			highlights: [
+				'Empty NXDOMAIN at an EDNS0 level over UDP is retried once at a lower feature level instead of being accepted as final.',
+				'Jumps straight to plain UDP; TCP/DoT levels and strict DNSSEC are unaffected.',
+				'Replies carrying an EDE are left alone because EDE proves EDNS0 works.',
+				'Downgrade is remembered only when the retry succeeds, and NXDOMAIN clamps never demote the server.',
+				'The retry skips stale cache so the NXDOMAIN reaches the caller.',
+				'Regression coverage in test-dns-transaction.c; fixes #45276; merged into main for the next release.',
+			],
+			stack: ['C', 'systemd-resolved', 'DNS', 'DNSSEC', 'Git'],
+		},
+	},
+]);
 
 export function getAchievement(slug: string): Achievement | undefined {
 	return ACHIEVEMENTS.find((achievement) => achievement.slug === slug);
